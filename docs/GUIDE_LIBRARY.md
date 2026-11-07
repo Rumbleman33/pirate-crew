@@ -27,6 +27,16 @@ values do not count as comparative tests. Pet role rankings use isolated native 
 fixture and measured metrics embedded in the authored results module. Other
 systems do not yet have complete comparative coverage.
 
+The embedded pet board accepts an installed catalog only when its capture matches
+and its unique pet IDs exactly match the passing benchmark rows. Missing, added,
+duplicate or failed candidates withhold that board rather than joining historical
+scores to current names and artwork. Numeric and string versions of the same
+capture ID match. Without an installed catalog, the board remains available as
+explicitly labeled historical measurements for capture 34521, with no current-data
+joins. The private benchmark probes are not included or independently rerun by the
+source-only checks. `tests/test-pet-ranking-capture.mjs` exercises the real guide
+rendering route for these cases.
+
 Current private build-34521 native mechanical verification:
 
 - 375 pet stage/skill activation cases passed.

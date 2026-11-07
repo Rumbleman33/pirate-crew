@@ -3,6 +3,12 @@ from pathlib import Path
 import unittest
 spec=importlib.util.spec_from_file_location('guide_catalog',Path(__file__).resolve().parents[1]/'tools/guide_catalog.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 class GuideCatalogTests(unittest.TestCase):
+    def test_character_uses_general_name_instead_of_shard_name(self):
+        tables={'GeneralRef':[{'refId':'2000052','generalName':'Buggy'}],
+                'ItemRef':[{'refId':'2000052','name':'Buggy Shard','english_name':'Translated shard'}]}
+        self.assertEqual(module.compile_catalog(tables)['systems']['characters'][0]['name'],'Buggy')
+        tables['GeneralRef'][0]['english_name']='Captain Buggy'
+        self.assertEqual(module.compile_catalog(tables)['systems']['characters'][0]['name'],'Captain Buggy')
     def test_packed_alignment_and_validation(self):
         self.assertEqual(module.decode_packed([2,'refId','hp',1,30]),[{'refId':'1','hp':'30'}])
         for bad in ([0], [2,'a','a',1,2], [2,'a','b',1]):

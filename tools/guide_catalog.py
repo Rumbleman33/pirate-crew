@@ -65,7 +65,7 @@ def compile_catalog(tables, manifest=None, build='local import'):
             joined[name]=grouped
         for row in tables.get(table,[]):
             identity=row.get(key,''); item=items.get(identity,{})
-            name=row.get('english_name') or row.get('name') or item.get('english_name') or item.get('name') or f'{table} {identity}'
+            name=row.get('english_name') or row.get('name') or row.get('generalName') or item.get('english_name') or item.get('name') or f'{table} {identity}'
             icon_id=row.get('icon') or item.get('icon'); icon=safe_icon(assets.get(icon_id,{}),groups,types,manifest)
             fields={k:v for k,v in row.items() if v and k not in ('name','source_name','english_name')}
             related=[{'table':t,'rows':byid.get(identity,[])} for t,byid in joined.items() if byid.get(identity)]

@@ -34,8 +34,22 @@ function icon(entity){const wrap=node('span','','guide-icon'),src=safeIconPath(e
 function summary(entity){const related=entity.related?.find(g=>g.table==='Pet_All_Skill_Levels')||entity.related?.[0];const row=related?.rows?.at(-1);return row?.what_it_does||row?.effect_explanation||row?.bonus||entity.fields.attrs_english||entity.fields.desc||'Open for configured stats, requirements and effect references.';}
 export function entityCard(entity){const b=button(' ',()=>details(entity),'guide-entity');b.replaceChildren(icon(entity));const text=node('span','','guide-entity-text');text.append(node('strong',entity.name),node('small',`ID ${entity.id}${entity.quality?' · quality '+entity.quality:''}`));b.append(text);const tip=node('span','','guide-hover-card');tip.setAttribute('role','tooltip');tip.id=`tip-${entity.id}-${++tooltipSequence}`;tip.append(node('strong',entity.name),node('span',summary(entity)),node('small','Click or tap for every imported level and stat.'));b.setAttribute('aria-describedby',tip.id);b.append(tip);return b;}
 let tooltipSequence=0;
+export function validIsolatedPetReport(report,catalog){
+ if(!report?.build||!report.roles?.length||!report.rows?.length||report.tested!==report.rows.length)return false;
+ const ids=report.rows.map(row=>String(row.petId??''));
+ if(ids.some(id=>!id)||new Set(ids).size!==ids.length)return false;
+ if(report.rows.some(row=>row.status!=='PASS'||report.roles.some(role=>!role.metric||typeof row[role.metric]!=='number'||!Number.isFinite(row[role.metric]))))return false;
+ if(!catalog)return true; // Explicitly labeled historical source preview; no current-data joins.
+ const expected=catalog.systems?.pets?.map(entity=>String(entity.id??''))||[];
+ return String(report.build)===String(catalog.build)&&expected.length===ids.length&&new Set(expected).size===expected.length&&expected.every(id=>ids.includes(id));
+}
 function isolatedPetBoard(catalog){
  const report=petIsolatedResults,s=section('Pet skills: isolated test rankings','guide-rankings');s.classList.add('guide-rankings');
+ if(!validIsolatedPetReport(report,catalog)){
+  s.append(node('p',`Pet rankings withheld: the embedded capture ${report.build} report must contain one passing result for every pet in the installed capture ${catalog?.build??'unknown'}. These historical results cannot rank a different or incomplete catalog.`,'notice'));
+  return s;
+ }
+ s.append(node('p',`${catalog?'Isolated measurements':'Historical isolated measurements (no current catalog installed)'} · capture ${report.build}. These are the submitted benchmark results; their private engine probes are not included in this source preview.`,'tier-disclaimer'));
  s.append(node('p',`${report.tested} pets tested · skill level ${report.level} · ${report.windowMs/1000}s window · ${report.seedCount} matched seeds. Choose a role to compare measured results. Equal results share a rank.`));
  const picker=node('select');picker.setAttribute('aria-label','Pet ranking role');for(const role of report.roles){const o=node('option',role.label);o.value=role.id;picker.append(o);}const description=node('p'),list=node('div','','isolated-rank-list');
  function draw(){
